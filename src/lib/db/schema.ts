@@ -67,6 +67,7 @@ export const questionnaireVersionSchema = z.object({
 export const shareLinkSchema = z.object({
   id: z.uuid(),
   questionnaire_version_id: z.uuid(),
+  token: z.string().min(1).nullable().optional(),
   token_hash: z.string().min(1),
   is_active: z.boolean(),
   created_at: z.string(),

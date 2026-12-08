@@ -213,9 +213,41 @@ export function QuestionnaireEditor({
           </button>
           <button
             type="button"
-            disabled
-            title="Publishing and share links ship in the next task"
-            className="inline-flex items-center justify-center rounded-[var(--fb-radius-md)] bg-[var(--fb-sky-500)] px-4 py-2.5 text-sm font-medium text-white opacity-60"
+            disabled={pending || issues.length > 0}
+            title={
+              issues.length > 0
+                ? "Fix highlighted questions before publishing."
+                : undefined
+            }
+            onClick={() => {
+              if (issues.length > 0) return;
+              if (!dirty) {
+                window.location.href = `/dashboard/questionnaires/${id}/share`;
+                return;
+              }
+              setBanner(null);
+              startTransition(async () => {
+                const result = await saveQuestionnaireDraft({
+                  id,
+                  title: draft.title,
+                  description: draft.description,
+                  draft_structure: draft,
+                });
+                if (result.error) {
+                  setBanner(result.error);
+                  return;
+                }
+                setSavedSnapshot(
+                  JSON.stringify({
+                    title: draft.title,
+                    description: draft.description ?? "",
+                    questions: draft.questions,
+                  }),
+                );
+                window.location.href = `/dashboard/questionnaires/${id}/share`;
+              });
+            }}
+            className="inline-flex items-center justify-center rounded-[var(--fb-radius-md)] bg-[var(--fb-sky-500)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--fb-sky-600)] disabled:opacity-50"
           >
             Continue to share
           </button>

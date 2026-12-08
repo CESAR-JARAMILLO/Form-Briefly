@@ -6,6 +6,21 @@ import { getSupabasePublicConfig } from "@/lib/supabase/config";
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
+  if (process.env.FORMBRIEFLY_E2E_MOCK === "1") {
+    const pathname = request.nextUrl.pathname;
+    const isAuthPage =
+      pathname === "/login" ||
+      pathname === "/signup" ||
+      pathname === "/forgot-password";
+    if (isAuthPage) {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = "/dashboard";
+      redirectUrl.search = "";
+      return NextResponse.redirect(redirectUrl);
+    }
+    return supabaseResponse;
+  }
+
   const config = getSupabasePublicConfig();
   if (!config) {
     return supabaseResponse;
