@@ -1,9 +1,45 @@
 import Image from "next/image";
+import Link from "next/link";
 
-export default function Home() {
+import { getSessionUser } from "@/lib/auth/session";
+
+export default async function Home() {
+  const user = await getSessionUser();
+
   return (
-    <div className="flex flex-1 flex-col items-center justify-center bg-zinc-50 px-6 py-24 font-sans">
-      <main className="flex w-full max-w-2xl flex-col items-center gap-8 text-center">
+    <div className="flex flex-1 flex-col bg-[radial-gradient(circle_at_top,_#ecfdf5,_#fafafa_50%)]">
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-5">
+        <span className="text-lg font-semibold tracking-tight text-zinc-950">
+          FormBriefly
+        </span>
+        <div className="flex items-center gap-3 text-sm">
+          {user ? (
+            <Link
+              href="/dashboard"
+              className="rounded-lg bg-teal-800 px-4 py-2 font-medium text-white hover:bg-teal-900"
+            >
+              Open dashboard
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="rounded-lg px-3 py-2 font-medium text-zinc-700 hover:bg-white/70"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/signup"
+                className="rounded-lg bg-teal-800 px-4 py-2 font-medium text-white hover:bg-teal-900"
+              >
+                Get started
+              </Link>
+            </>
+          )}
+        </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-8 px-6 pb-24 pt-10 text-center">
         <Image
           src="/icon.svg"
           alt="FormBriefly"
@@ -12,16 +48,32 @@ export default function Home() {
           priority
         />
         <div className="flex flex-col gap-3">
-          <h1 className="text-4xl font-semibold tracking-tight text-zinc-950">
+          <h1 className="text-4xl font-semibold tracking-tight text-zinc-950 sm:text-5xl">
             FormBriefly
           </h1>
-          <p className="text-lg text-zinc-600">
+          <p className="text-xl text-zinc-700">
             One prompt. Client-ready questionnaires.
           </p>
-          <p className="text-base text-zinc-500">
+          <p className="mx-auto max-w-xl text-base text-zinc-500">
             Generate tailored client questionnaires with AI, share a link, and
             collect answers without manually building a form.
           </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href={user ? "/dashboard" : "/signup"}
+            className="rounded-lg bg-teal-800 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-900"
+          >
+            {user ? "Go to dashboard" : "Create free account"}
+          </Link>
+          {!user ? (
+            <Link
+              href="/login"
+              className="rounded-lg border border-zinc-300 bg-white px-5 py-2.5 text-sm font-medium text-zinc-800 hover:bg-zinc-50"
+            >
+              Sign in
+            </Link>
+          ) : null}
         </div>
       </main>
     </div>
