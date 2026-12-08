@@ -10,6 +10,7 @@ Generate tailored client questionnaires with AI, share a link, and collect answe
 
 - [MVP scope](docs/FormBriefly_MVP.md)
 - [PRD](docs/FormBriefly_PRD.md)
+- [PRD](docs/FormBriefly_PRD_V_1.1.md)
 
 ## Stack
 
