@@ -28,11 +28,20 @@ Generate tailored client questionnaires with AI, share a link, and collect answe
 
 ```bash
 cp .env.example .env.local
-npm install
+npm install --legacy-peer-deps
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+### Supabase
+
+1. Create a Supabase project.
+2. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`.
+3. Apply the schema: run [`supabase/migrations/20261208000000_init.sql`](supabase/migrations/20261208000000_init.sql) in the SQL editor (or via the Supabase CLI).
+4. In Auth settings, add redirect URLs for `/auth/callback` and `/update-password`.
+
+Server-only secrets (`SUPABASE_SERVICE_ROLE_KEY`, `OPENAI_API_KEY`, `RESEND_*`) must never use the `NEXT_PUBLIC_` prefix.
 
 ## Scripts
 

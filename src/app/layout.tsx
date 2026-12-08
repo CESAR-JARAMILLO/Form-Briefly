@@ -18,7 +18,11 @@ export const metadata: Metadata = {
     "Generate tailored client questionnaires with AI, share a link, and collect answers.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html
       lang="en"
