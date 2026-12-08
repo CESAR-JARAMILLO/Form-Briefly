@@ -1,8 +1,12 @@
 import Link from "next/link";
 
+import { QuestionnaireActionsMenu } from "@/components/questionnaires/questionnaire-actions-menu";
 import { requireUser } from "@/lib/auth/session";
 import type { QuestionnaireListItem } from "@/lib/db/schema";
-import { listQuestionnairesForUser } from "@/lib/questionnaires/queries";
+import {
+  countSubmissionsByQuestionnaire,
+  listQuestionnairesForUser,
+} from "@/lib/questionnaires/queries";
 
 function statusLabel(status: QuestionnaireListItem["status"]) {
   switch (status) {
@@ -15,14 +19,32 @@ function statusLabel(status: QuestionnaireListItem["status"]) {
   }
 }
 
+function primaryHref(
+  item: QuestionnaireListItem,
+  responseCount: number,
+): string {
+  if (item.status === "draft") {
+    return `/dashboard/questionnaires/${item.id}`;
+  }
+  if (responseCount > 0) {
+    return `/dashboard/questionnaires/${item.id}/responses`;
+  }
+  return `/dashboard/questionnaires/${item.id}/share`;
+}
+
 export default async function DashboardPage() {
   const user = await requireUser();
 
   let questionnaires: QuestionnaireListItem[] = [];
+  let responseCounts: Record<string, number> = {};
   let loadError: string | null = null;
 
   try {
     questionnaires = await listQuestionnairesForUser(user.id);
+    responseCounts = await countSubmissionsByQuestionnaire(
+      user.id,
+      questionnaires.map((item) => item.id),
+    );
   } catch {
     loadError =
       "Could not load questionnaires. Confirm Supabase is configured and migrations are applied.";
@@ -78,13 +100,14 @@ export default async function DashboardPage() {
 
       {questionnaires.length > 0 ? (
         <ul className="divide-y divide-[var(--fb-ink-200)] overflow-hidden rounded-[var(--fb-radius-lg)] border border-[var(--fb-ink-200)] bg-[var(--fb-surface)]">
-          {questionnaires.map((item) => (
-            <li key={item.id}>
-              <Link
-                href={`/dashboard/questionnaires/${item.id}`}
-                className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-[var(--fb-sky-50)]"
-              >
-                <div>
+          {questionnaires.map((item) => {
+            const responseCount = responseCounts[item.id] ?? 0;
+            return (
+              <li key={item.id} className="flex items-center gap-3 px-5 py-4">
+                <Link
+                  href={primaryHref(item, responseCount)}
+                  className="min-w-0 flex-1 hover:opacity-90"
+                >
                   <p className="font-medium text-[var(--fb-ink-950)]">
                     {item.title}
                   </p>
@@ -95,14 +118,19 @@ export default async function DashboardPage() {
                       month: "short",
                       day: "numeric",
                     })}
+                    {" · "}
+                    {responseCount === 0
+                      ? "No responses yet"
+                      : `${responseCount} response${responseCount === 1 ? "" : "s"}`}
                   </p>
-                </div>
+                </Link>
                 <span className="rounded-[var(--fb-radius-sm)] bg-[var(--fb-sky-100)] px-2.5 py-1 text-xs font-medium text-[var(--fb-sky-600)]">
                   {statusLabel(item.status)}
                 </span>
-              </Link>
-            </li>
-          ))}
+                <QuestionnaireActionsMenu id={item.id} status={item.status} />
+              </li>
+            );
+          })}
         </ul>
       ) : null}
     </div>
