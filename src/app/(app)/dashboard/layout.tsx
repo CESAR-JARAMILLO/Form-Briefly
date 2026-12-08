@@ -1,13 +1,28 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { signOut } from "@/lib/auth/actions";
 import { requireUser } from "@/lib/auth/session";
 
-export default async function DashboardLayout({
+export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-full flex-1 items-center justify-center text-sm text-[var(--fb-ink-500)]">
+          Loading…
+        </div>
+      }
+    >
+      <DashboardShell>{children}</DashboardShell>
+    </Suspense>
+  );
+}
+
+async function DashboardShell({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
 
   return (

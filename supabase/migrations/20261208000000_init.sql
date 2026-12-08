@@ -244,7 +244,7 @@ begin
   join public.questionnaires q on q.id = v.questionnaire_id
   where s.token_hash = hashed
     and s.is_active = true
-    and q.status = 'published';
+    and q.status = 'published'
   limit 1;
 end;
 $$;
