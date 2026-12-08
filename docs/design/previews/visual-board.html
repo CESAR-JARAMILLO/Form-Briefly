@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FormBriefly — Visual board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --fb-sky-500: #0284c7;
+      --fb-sky-600: #0369a1;
+      --fb-sky-100: #e0f2fe;
+      --fb-sky-50: #f0f9ff;
+      --fb-ink-950: #0b1220;
+      --fb-ink-700: #334155;
+      --fb-ink-500: #64748b;
+      --fb-ink-300: #cbd5e1;
+      --fb-ink-200: #e2e8f0;
+      --fb-paper: #f5f7fa;
+      --fb-surface: #ffffff;
+      --fb-wash-a: #e8eef5;
+      --fb-wash-b: #f7fafc;
+      --fb-success: #0f766e;
+      --fb-success-bg: #ecfdf8;
+      --fb-warning: #b45309;
+      --fb-warning-bg: #fffbeb;
+      --fb-danger: #b91c1c;
+      --fb-danger-bg: #fef2f2;
+      --font: "Plus Jakarta Sans", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--fb-ink-950);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, var(--fb-wash-a), transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, #eef6fb, transparent 55%),
+        var(--fb-paper);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 48px 24px 80px; }
+    h1 { font-size: 2rem; letter-spacing: -0.02em; margin: 0 0 8px; }
+    .lede { color: var(--fb-ink-700); font-size: 1.05rem; max-width: 40rem; margin: 0 0 40px; }
+    h2 { font-size: 1.15rem; margin: 40px 0 16px; letter-spacing: -0.01em; }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+    .swatch {
+      background: var(--fb-surface);
+      border: 1px solid var(--fb-ink-200);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .swatch .chip { height: 56px; }
+    .swatch .meta { padding: 8px 10px; font-size: 0.75rem; }
+    .swatch code { font-family: var(--mono); color: var(--fb-ink-500); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 800px) { .row { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--fb-surface);
+      border: 1px solid var(--fb-ink-200);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .mark {
+      width: 48px; height: 48px; border-radius: 12px; background: var(--fb-sky-500);
+      color: white; display: grid; place-items: center; font-weight: 700; font-size: 1.1rem;
+    }
+    .brand-name { font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.1; }
+    .tag { color: var(--fb-ink-700); margin: 0; }
+    label { display: block; font-size: 0.875rem; font-weight: 500; margin: 14px 0 6px; }
+    input, textarea, select {
+      width: 100%; font: inherit; padding: 10px 12px; border-radius: 6px;
+      border: 1px solid var(--fb-ink-200); background: var(--fb-surface); color: var(--fb-ink-950);
+    }
+    input:focus, textarea:focus, select:focus, button:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--fb-sky-500) 45%, transparent);
+      outline-offset: 2px;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      font: inherit; font-weight: 600; font-size: 0.925rem; border-radius: 10px;
+      padding: 10px 16px; border: 1px solid transparent; cursor: default;
+    }
+    .btn-primary { background: var(--fb-sky-500); color: white; }
+    .btn-secondary { background: var(--fb-surface); border-color: var(--fb-ink-200); color: var(--fb-ink-950); }
+    .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .caption { font-size: 0.75rem; color: var(--fb-ink-500); margin-top: 10px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 600;
+      padding: 4px 8px; border-radius: 999px; background: var(--fb-success-bg); color: var(--fb-success);
+    }
+    .chip.draft { background: var(--fb-sky-50); color: var(--fb-sky-600); }
+    .list-item {
+      border: 1px solid var(--fb-ink-200); border-radius: 10px; padding: 14px 16px;
+      display: flex; justify-content: space-between; gap: 12px; align-items: center;
+      margin-top: 10px;
+    }
+    .list-item strong { display: block; }
+    .list-item span { font-size: 0.8rem; color: var(--fb-ink-500); }
+    .field-demo { margin-top: 12px; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .seg button {
+      font: inherit; padding: 12px; border-radius: 8px; border: 1px solid var(--fb-ink-200);
+      background: var(--fb-surface); font-weight: 600;
+    }
+    .seg button[aria-pressed="true"] {
+      background: var(--fb-sky-50); border-color: var(--fb-sky-500); color: var(--fb-sky-600);
+    }
+    .rating { display: flex; gap: 8px; }
+    .rating span {
+      width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px;
+      border: 1px solid var(--fb-ink-200); font-weight: 600; font-size: 0.9rem;
+    }
+    .rating span.on { background: var(--fb-sky-500); color: white; border-color: var(--fb-sky-500); }
+    .type { font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fb-ink-500); font-weight: 600; margin: 0 0 4px; }
+    .banner {
+      margin-top: 14px; padding: 10px 12px; border-radius: 8px; font-size: 0.875rem;
+      background: var(--fb-warning-bg); color: var(--fb-warning); border: 1px solid #fde68a;
+    }
+    .mobile-frame {
+      max-width: 360px; margin: 0 auto; border: 1px solid var(--fb-ink-200);
+      border-radius: 24px; padding: 20px 16px 24px; background: var(--fb-surface);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    .sticky-submit {
+      margin-top: 24px; position: sticky; bottom: 0; padding-top: 12px;
+      border-top: 1px solid var(--fb-ink-200); background: var(--fb-surface);
+    }
+    .sticky-submit .btn { width: 100%; }
+    .mono { font-family: var(--mono); font-size: 0.8rem; }
+    .link-row { display: flex; gap: 8px; }
+    .link-row input { flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>FormBriefly visual board</h1>
+    <p class="lede">Calm service-business tool direction: sky accent on cool paper, Plus Jakarta Sans, one primary action per surface. Specs live in <span class="mono">docs/design/</span>.</p>
+
+    <h2>Color</h2>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:#0284c7"></div><div class="meta">Sky 500<br><code>#0284c7</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#0369a1"></div><div class="meta">Sky 600<br><code>#0369a1</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#0b1220"></div><div class="meta">Ink 950<br><code>#0b1220</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#64748b"></div><div class="meta">Ink 500<br><code>#64748b</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#f5f7fa;border-bottom:1px solid #e2e8f0"></div><div class="meta">Paper<br><code>#f5f7fa</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#0f766e"></div><div class="meta">Success<br><code>#0f766e</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#b91c1c"></div><div class="meta">Danger<br><code>#b91c1c</code></div></div>
+    </div>
+
+    <h2>Key surfaces</h2>
+    <div class="row">
+      <section class="panel" aria-label="Auth entry">
+        <p class="type">Auth entry</p>
+        <div class="brand">
+          <div class="mark">FB</div>
+          <div>
+            <div class="brand-name">FormBriefly</div>
+            <p class="tag">One prompt. Client-ready questionnaires.</p>
+          </div>
+        </div>
+        <strong style="font-size:1.15rem">Create your account</strong>
+        <label>Name</label>
+        <input value="Alex Rivera" />
+        <label>Email</label>
+        <input value="alex@studio.co" />
+        <label>Password</label>
+        <input type="password" value="password" />
+        <div class="actions"><button class="btn btn-primary" type="button">Create account</button></div>
+        <p class="caption">Questionnaire prompts are processed by an AI provider.</p>
+      </section>
+
+      <section class="panel" aria-label="Prompt generate">
+        <p class="type">Describe → Generate</p>
+        <strong style="font-size:1.15rem">New questionnaire</strong>
+        <label>Describe your client and what you need</label>
+        <textarea>I’m a marketing agency helping an online clothing store get more leads and sales.</textarea>
+        <p class="caption">Your prompt is sent to an AI provider to generate questions. Client answers are not.</p>
+        <div class="actions"><button class="btn btn-primary" type="button">Generate questionnaire</button></div>
+        <div class="banner">Generating questions… Keep this tab open.</div>
+      </section>
+    </div>
+
+    <div class="row" style="margin-top:20px">
+      <section class="panel" aria-label="Dashboard list">
+        <p class="type">Dashboard</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <strong style="font-size:1.25rem">Questionnaires</strong>
+          <button class="btn btn-primary" type="button">New questionnaire</button>
+        </div>
+        <div class="list-item">
+          <div>
+            <strong>Clothing store discovery</strong>
+            <span>Updated Dec 8 · 2 responses</span>
+          </div>
+          <span class="chip">Live</span>
+        </div>
+        <div class="list-item">
+          <div>
+            <strong>Brand workshop intake</strong>
+            <span>Updated Dec 7 · No responses yet</span>
+          </div>
+          <span class="chip draft">Draft</span>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Share">
+        <p class="type">Share</p>
+        <strong style="font-size:1.15rem">Publish &amp; share</strong>
+        <p class="tag" style="margin:8px 0 14px">Send this link by email or message. Clients don’t need an account.</p>
+        <span class="chip">Live</span>
+        <label>Share link</label>
+        <div class="link-row">
+          <input class="mono" readonly value="https://app.formbriefly.com/q/8f3c2a…" />
+          <button class="btn btn-primary" type="button">Copy link</button>
+        </div>
+      </section>
+    </div>
+
+    <h2>Client form (mobile width)</h2>
+    <div class="mobile-frame" aria-label="Public client form mobile">
+      <div style="font-weight:700;font-size:0.85rem;color:var(--fb-sky-600);margin-bottom:16px">FormBriefly</div>
+      <h3 style="margin:0 0 8px;font-size:1.35rem;letter-spacing:-0.02em">Clothing store discovery</h3>
+      <p style="margin:0 0 20px;color:var(--fb-ink-700);font-size:0.95rem">Help us understand your store so we can plan lead-gen work.</p>
+
+      <div class="field-demo">
+        <div style="font-weight:600;margin-bottom:8px">What is your primary product category? *</div>
+        <select><option>Apparel</option><option>Accessories</option></select>
+      </div>
+
+      <div class="field-demo">
+        <div style="font-weight:600;margin-bottom:8px">Do you run paid ads today? *</div>
+        <div class="seg">
+          <button type="button" aria-pressed="true">Yes</button>
+          <button type="button" aria-pressed="false">No</button>
+        </div>
+      </div>
+
+      <div class="field-demo">
+        <div style="font-weight:600;margin-bottom:8px">How clear is your current offer? *</div>
+        <div class="rating" role="radiogroup" aria-label="Rating">
+          <span>1</span><span>2</span><span class="on">3</span><span>4</span><span>5</span>
+        </div>
+      </div>
+
+      <div class="field-demo">
+        <div style="font-weight:600;margin-bottom:8px">Anything else we should know?</div>
+        <textarea placeholder="Optional"></textarea>
+      </div>
+
+      <div class="sticky-submit">
+        <button class="btn btn-primary" type="button">Submit answers</button>
+        <p class="caption">Your answers go only to the person who sent this form.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
